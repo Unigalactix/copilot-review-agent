@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "copilot-review-agent"
+version = "1.0.0"
+description = "Guardrail-first PR review: deterministic checks, Copilot-style prompts, MCP tool server"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Rajesh Kodaganti" }]
+
+[project.scripts]
+copilot-review = "review_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

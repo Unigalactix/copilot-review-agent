@@ -1,0 +1,23 @@
+diff --git a/src/payments.py b/src/payments.py
+index 1111111..2222222 100644
+--- a/src/payments.py
++++ b/src/payments.py
+@@ -10,6 +10,10 @@ def charge(amount, currency):
+     validate(amount, currency)
+     return gateway.charge(amount, currency)
+ 
++def refund(payment_id, api_key="sk-1234567890abcdefghijklmnopqrstuv"):
++    # TODO: add idempotency key handling
++    return gateway.refund(payment_id, api_key=api_key)
++
+ def receipt(payment_id):
+     return gateway.receipt(payment_id)
+diff --git a/tests/test_payments.py b/tests/test_payments.py
+index 3333333..4444444 100644
+--- a/tests/test_payments.py
++++ b/tests/test_payments.py
+@@ -5,3 +5,6 @@ def test_charge():
+     assert charge(100, "USD").ok
+ 
++def test_refund():
++    assert refund("pay_123").ok

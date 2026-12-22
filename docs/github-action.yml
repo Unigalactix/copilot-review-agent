@@ -1,0 +1,51 @@
+# Copy this file to .github/workflows/copilot-review.yml in your repo.
+name: Copilot Review Agent
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install copilot-review-agent
+        run: pip install git+https://github.com/Unigalactix/copilot-review-agent.git
+
+      - name: Run review checks
+        id: review
+        run: |
+          git diff "origin/${{ github.base_ref }}...HEAD" > pr.diff
+          copilot-review pr.diff --title "${{ github.event.pull_request.title }}" \
+            --fail-on-blocker > review.md || echo "blocked=true" >> "$GITHUB_OUTPUT"
+          cat review.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post review comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('review.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+      - name: Fail on blockers
+        if: steps.review.outputs.blocked == 'true'
+        run: |
+          echo "Blocker findings present (see review comment)."
+          exit 1
